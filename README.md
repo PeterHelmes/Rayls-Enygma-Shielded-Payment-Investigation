@@ -26,7 +26,7 @@ Observed facts, source-code findings, architectural descriptions, and interpreta
 
 ## Repository structure
 
-- `evidence/` — transaction observations and source-derived evidence
+- `evidence/` — transaction observations, preserved explorer API responses, encrypted-note payload fingerprints, and command records
 - `research/` — source-code analysis, technical notes, and auditor-visibility investigation
 - `reports/` — final investigation report
 - `references/` — source repositories and documentation references

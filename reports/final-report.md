@@ -107,7 +107,7 @@ The recipient scanning implementation in `enygma_dvp/src/core/scan.go`, function
 4. Recomputes the Poseidon commitment from the recovered note data.
 5. Compares the recomputed commitment with the on-chain commitment.
 
-This establishes that the inspected source contains a recipient note-discovery and decryption implementation. However, this investigation did not execute that process against the three encrypted notes in the observed transaction. Successful recipient decryption of this specific payment therefore remains unverified.
+This establishes that the inspected source contains a recipient note-discovery and decryption implementation. The subsequent Blockscout API capture also preserved all three EncryptedNote event payloads, including ciphertextI and ciphertextII. Their byte lengths and SHA-256 fingerprints are documented in `evidence/transactions/encrypted-note-events.md`. However, this investigation did not execute the recipient scanning and decryption process against those payloads. Successful recipient decryption of this specific payment therefore remains unverified.
 
 ## 7. Auditor Visibility and Shielded-Transaction Disclosure
 
@@ -124,7 +124,7 @@ The demonstration workflow in `enygma_retail_payments/shield_demo/engine/audit.g
 
 These functions establish that the inspected source contains an intended mechanism for auditor recovery of participant view-key material and subsequent encrypted-note discovery. They do not establish that an auditor automatically sees every participant's transactions or has unrestricted access.
 
-The investigation did not obtain the testnet participants' actual auditor registrations or keys, execute the recovery workflow against this payment, or demonstrate successful decryption and reconciliation of its notes. The exact information recoverable for this transaction is consequently not experimentally established. The effect of revoking auditor authorization on previously disclosed key material is also unresolved.
+The investigation obtained the three EncryptedNote ciphertext payloads through the Blockscout API and preserved them locally. However, it did not obtain the testnet participants' actual auditor registrations, the corresponding authorized auditor private key, or the relevant participant spend public key. It therefore could not execute the complete recovery and note-scanning workflow against this payment or demonstrate successful decryption and reconciliation. The exact information recoverable for this transaction is consequently not experimentally established. The effect of revoking auditor authorization on previously disclosed key material is also unresolved.
 
 **Finding:** The inspected source implements an auditor-access design. It is therefore inaccurate to describe the architecture as necessarily hiding all transaction details from an authorized auditor. However, successful auditor access to this particular testnet payment has not been demonstrated.
 
@@ -134,7 +134,7 @@ The public transaction record exposes conventional blockchain metadata, includin
 
 The observed transaction did not appear as a conventional public ERC-20 transfer of the 10 RLS shielded payment amount. A separate 11.52 RLS token transfer was observed and matches the Foundation component of the wallet's displayed fee. That fee transfer must not be mistaken for the shielded payment itself.
 
-The encrypted-note events expose ciphertext fields and their associated commitments rather than the plaintext note contents. The investigation did not recover the payment amount or recipient identity from those event fields alone. The amount and recipient label in this report come from the wallet observation, not from independently decrypting the public event data.
+The Blockscout API response exposes all three EncryptedNote events, including their ciphertext fields and associated commitments, rather than the plaintext note contents. The complete API response is preserved in `evidence/raw/event-logs-api.json`; its capture metadata and SHA-256 fingerprint are recorded in `evidence/command-logs/06-explorer-api-capture.md`. The investigation did not recover the payment amount or recipient identity by decrypting those event fields. The amount and recipient label in this report come from the wallet observation, not from independently decrypting the public event data.
 
 Public metadata can still reveal transaction activity and timing, the relevant vault and tree identifiers, event counts, and fee-related information. Such metadata may permit correlation in some circumstances. This investigation did not test traffic analysis, transaction graph analysis, or resistance to metadata correlation.
 
@@ -170,8 +170,8 @@ The principal limitations are:
 1. **Single-transaction scope:** One transaction cannot establish system-wide behaviour, performance, or security.
 2. **Source-to-deployment correspondence:** The inspected Enygma repository revision is `a2f3930b574609e384463b1510ef6755fcc4de03`. The investigation did not establish that the deployed testnet contracts correspond exactly to this revision.
 3. **Proof verification:** The source implements Groth16 proof verification. The investigation did not independently reproduce or verify the proof for this transaction.
-4. **Recipient decryption:** The source contains a note-scanning and decryption path, but the investigator did not demonstrate successful decryption of this transaction's notes.
-5. **Auditor decryption:** The source contains an auditor view-key recovery workflow, but the investigator did not demonstrate successful auditor recovery, decryption, or reconciliation for this transaction.
+4. **Recipient decryption:** The explorer API exposed and preserved all three encrypted-note payloads. The investigator did not demonstrate successful recipient decryption of this transaction's notes.
+5. **Auditor decryption:** The source contains an auditor view-key recovery workflow, and the encrypted-note payloads are now preserved. The investigator did not obtain the corresponding authorized auditor key and registration material or demonstrate successful auditor recovery, decryption, or reconciliation for this transaction.
 6. **Merkle state:** The emitted commitment and nullifier events were observed. The investigation did not independently query and verify the corresponding deployed Merkle roots, leaf positions, root history, or nullifier storage after execution.
 7. **Trace interpretation:** A supplied execution-trace excerpt appeared to show calls involving address `0x97b5d78dbe06d8c8c843f87b5aa2d8587b890795`. The explorer identified that address as an EOA. A separate attempt to query its runtime bytecode using `cast` could not run because `cast` was unavailable; a Python JSON-RPC request received HTTP 403. The address and trace interpretation discrepancy therefore remains unresolved. The trace should not be treated as conclusive proof of the deployed call path.
 8. **Fee implementation:** The observed `FeeSettled` event and fee amounts are documented. The investigation did not identify a matching Solidity event-emission implementation in the inspected Enygma Solidity tree, so the exact deployed fee-settlement implementation remains unresolved.
@@ -208,3 +208,23 @@ This report is an independent, single-transaction technical investigation with e
 [Enygma Source Repository and Inspected Revision](../references/enygma-source.md)
 
 [Source-Code Investigation Notes](../research/source-trace.md)
+
+
+## Appendix C — Explorer API and Encrypted-Note Evidence
+
+The Blockscout API returned HTTP 200 for both the transaction endpoint and the transaction logs endpoint. The complete response bodies were saved without reformatting:
+
+- `evidence/raw/transaction-api.json`
+- `evidence/raw/event-logs-api.json`
+
+The event-log response contains 10 entries, including one Nullifier, three Commitment, three EncryptedNote, one PriceUsed, one Transfer, and one FeeSettled event.
+
+The three EncryptedNote events expose `ciphertextI` and `ciphertextII`. Their individual lengths and SHA-256 fingerprints are documented in [EncryptedNote Event Payload Analysis](../evidence/transactions/encrypted-note-events.md).
+
+The API response is explorer-provided JSON. It is not a raw JSON-RPC transaction receipt. A separate `eth_getTransactionReceipt` request to `https://testnet-rpc.rayls.com/` returned HTTP 403 with response body `error code: 1010`. This endpoint restriction prevented direct receipt retrieval through that RPC request; it does not indicate transaction failure.
+
+The preserved API response and ciphertext fingerprints establish payload availability and reproducibility of the recorded evidence. They do not establish successful recipient or auditor decryption.
+
+## Appendix D. Command and transcript preservation limitation
+
+The original Python scripts and complete terminal transcripts for the Blockscout API capture and encrypted-note fingerprint analysis were not retained. The investigation preserves the unchanged API response bodies, recorded HTTP results, response sizes, SHA-256 hashes, and derived encrypted-note analysis. The absence of those original scripts and transcripts limits exact reproduction of the original command executions, but does not alter the preserved response data or its recorded integrity checks.

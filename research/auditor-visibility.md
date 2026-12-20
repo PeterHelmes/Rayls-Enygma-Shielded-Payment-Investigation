@@ -115,6 +115,33 @@ This investigation has not demonstrated:
 - That deployed testnet bytecode corresponds to the inspected source revision.
 - The precise effect of revoking or changing auditor authorization on previously disclosed key material.
 
+
+
+## 7. Transaction-specific encrypted-note evidence
+
+The transaction's Blockscout event-log API response was retrieved successfully and preserved at `evidence/raw/event-logs-api.json`.
+
+It contains three `EncryptedNote` events, each with:
+
+- A vault ID and commitment.
+- A `ciphertextI` field of 1,088 bytes.
+- A `ciphertextII` field of 108 bytes.
+
+The event indexes are 5, 6, and 7. Individual ciphertext SHA-256 fingerprints and raw event-data fingerprints are recorded in `evidence/transactions/encrypted-note-events.md`.
+
+This resolves the earlier evidence gap concerning availability of the encrypted-note event payloads. It does not resolve the auditor-decryption question.
+
+The remaining requirements for a transaction-specific recovery demonstration include:
+
+- The authorized auditor's corresponding private key, kept securely by its owner.
+- The relevant participant auditor-registration data, including the encrypted view-key material.
+- The relevant participant spend public key.
+- A reproducible execution of the source-defined recovery and note-scanning process against the preserved event payloads.
+
+No unrelated demonstration key should be substituted for the testnet auditor key. Private keys or seed phrases must not be pasted into investigation logs or public repository files.
+
+Until the required authorized material is available and the workflow is executed successfully, auditor decryption of this transaction remains unverified.
+
 ## Conclusion
 
 The inspected source implements an auditor view-key recovery and note-discovery workflow. This is evidence of an auditor-access design in the source code, not proof of successful auditor access to the specific testnet payment.

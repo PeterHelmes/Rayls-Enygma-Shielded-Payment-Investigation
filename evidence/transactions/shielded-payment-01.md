@@ -128,10 +128,52 @@ Not yet established by this transaction alone:
 - Resistance to all double-spend or privacy attacks.
 - Production readiness.
 
-## Evidence still to preserve
+## Evidence preserved and still outstanding
 
-- Original explorer event-log export or screenshots.
+Preserved:
+- Complete explorer transaction API response in `../raw/transaction-api.json`.
+- Complete explorer event-log API response in `../raw/event-logs-api.json`.
+- API response hashes and capture details in `../command-logs/06-explorer-api-capture.md`.
+- EncryptedNote payload lengths and SHA-256 fingerprints in `encrypted-note-events.md`.
+- Failed direct JSON-RPC receipt retrieval attempt in `../command-logs/08-direct-rpc-receipt-attempt.md`.
+
+Still outstanding:
 - Wallet transaction-success screenshot.
 - Wallet proof-size and timing screenshot.
-- Exact RPC responses, if obtained.
 - Deployed contract addresses and verified implementation metadata.
+
+The direct JSON-RPC receipt request returned HTTP 403. The preserved explorer API responses are not represented as raw JSON-RPC receipt data.
+
+
+## Explorer API evidence captured after initial transaction review
+
+Two Rayls Testnet Blockscout API endpoints returned HTTP 200:
+
+- Transaction endpoint: `/api/v2/transactions/{transaction_hash}`
+- Event logs endpoint: `/api/v2/transactions/{transaction_hash}/logs`
+
+The complete response bodies are preserved in:
+
+- `../raw/transaction-api.json`
+- `../raw/event-logs-api.json`
+
+Capture details and response hashes are recorded in `../command-logs/06-explorer-api-capture.md`.
+
+The event-log API response contains 10 entries:
+
+- One `PriceUsed` event.
+- One `Nullifier` event.
+- Three `Commitment` events.
+- Three `EncryptedNote` events.
+- One `Transfer` event.
+- One `FeeSettled` event.
+
+Each `EncryptedNote` event contains `ciphertextI` and `ciphertextII`. The payload lengths, commitments, log indexes, and SHA-256 fingerprints are recorded separately in [EncryptedNote Event Payload Analysis](encrypted-note-events.md).
+
+### Receipt retrieval limitation
+
+A direct `eth_getTransactionReceipt` request to `https://testnet-rpc.rayls.com/` returned HTTP 403 with response body `error code: 1010`. The saved Blockscout API responses must therefore be described as explorer API evidence, not as a raw JSON-RPC receipt.
+
+### Interpretation boundary
+
+The API evidence establishes that the three encrypted-note payloads are publicly retrievable through the explorer API. It does not establish their plaintext contents, recipient identity, successful recipient decryption, or successful auditor recovery.
